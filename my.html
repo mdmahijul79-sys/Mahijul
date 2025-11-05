@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Responsive Menu Bar — with 3 icons</title>
+<style>
+  /* ====== Variables ====== */
+  :root{
+    --bg: #0f1724;
+    --panel: #0b1220;
+    --accent: #06b6d4;
+    --muted: #9aa4b2;
+    --text: #e6eef6;
+    --radius: 10px;
+    --gap: 1rem;
+    --nav-height: 64px;
+  }
+
+  /* ====== Reset-ish ====== */
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:linear-gradient(180deg,#071023,#071423);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.3;
+  }
+
+  /* ====== Navbar layout ====== */
+  .navbar{
+    height:var(--nav-height);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--gap);
+    padding:0.5rem 1rem;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+    backdrop-filter: blur(6px);
+    border-radius: calc(var(--radius) * 0.6);
+    margin:1rem;
+    position:relative;
+    z-index:20;
+    
+  }
+  
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    text-decoration:none;
+    color:var(--text);
+  }
+  .brand .logo{
+    width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7c3aed);
+    display:inline-grid;place-items:center;font-weight:700;color:#021018;
+    font-size:16px;
+  }
+  .brand .title{font-weight:600;font-size:1rem;letter-spacing:0.2px}
+
+  /* ====== Nav links ====== */
+  .navlinks{
+    display:flex;
+    align-items:center;
+    gap:0.25rem;
+    list-style:none;
+    margin:0;padding:0;
+  }
+
+  .navlinks > li{
+    position:relative;
+  }
+
+  .navlinks a{
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    padding:.5rem .75rem;
+    border-radius:8px;
+    text-decoration:none;
+    color:var(--text);
+    font-size:0.95rem;
+    transition:background .15s, transform .08s;
+  }
+
+  .navlinks a:hover,
+  .navlinks a:focus{
+    background:rgba(255,255,255,0.03);
+    transform:translateY(-1px);
+    outline:none;
+  }
+
+  /* Active link */
+  .navlinks a.active{
+    background:linear-gradient(90deg,var(--accent),#7c3aed);
+    color:#021018;
+    box-shadow:0 6px 18px rgba(7,20,40,0.45);
+  }
+
+
+  /* ====== Dropdown ====== */
+  .dropdown-toggle{cursor:pointer}
+  .dropdown{
+    position:absolute;
+    top:calc(100% + 8px);
+    left:0;
+    min-width:200px;
+    background:var(--panel);
+    border-radius:10px;
+    padding:.4rem;
+    box-shadow:0 10px 30px rgba(2,6,23,0.6);
+    display:none;
+    z-index:40;
+  }
+  .dropdown a{
+    display:block;
+    padding:.5rem .6rem;
+    border-radius:8px;
+    color:var(--text);
+    text-decoration:none;
+    font-size:0.92rem;
+  }
+  .dropdown a:hover{background:rgba(255,255,255,0.02)}
+
+  /* Show dropdown when parent has .open */
+  .navlinks > li.open > .dropdown{display:block}
+
+  /* ====== Right controls (search, buttons) ====== */
+  .controls{display:flex;align-items:center;gap:.5rem;position:relative}
+
+  .btn{
+    padding:.45rem .7rem;border-radius:20px;border:1px solid rgba(255,255,255,0.04);
+    background:transparent;color:var(--text);cursor:pointer;font-weight:600;
+  ; 
+  }
+  .btn
+  {float: Left }
+
+  .btn.primary{
+    background:var(--accent);color:#022024;border:none;box-shadow:0 8px 20px rgba(6,182,212,0.12)
+  }
+
+  /* ====== Icon group (3 icons) ====== */
+  .icon-group{display:flex;gap:.4rem;align-items:center;margin-right:0.3rem}
+  .icon-btn{
+    display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;
+    background:transparent;border:1px solid rgba(255,255,255,0.04);cursor:pointer;color:var(--text);
+  }
+  .icon-btn:focus{outline:3px solid rgba(6,182,212,0.12)}
+
+  /* extra-panel: shown when icon clicked */
+  .extra-panel{
+    position:fixed; /* fixed so it won't be clipped by overflow */
+    top: calc(var(--nav-height) + 12px);
+    min-width:200px;
+    background:var(--panel);
+    border-radius:10px;padding:.45rem;
+    box-shadow:0 18px 40px rgba(2,6,23,0.6);
+    display:none; z-index:60;
+    animation:pop .12s ease;
+  }
+  .extra-panel.show{display:block}
+  @keyframes pop{from{transform:translateY(-6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+
+  .extra-panel a{
+    display:block;padding:.45rem .6rem;border-radius:8px;color:var(--text);text-decoration:none;font-weight:500;
+  }
+  .extra-panel a + a{margin-top:.2rem}
+  .extra-panel a:hover{background:rgba(255,255,255,0.02)}
+
+  /* ====== Mobile: hamburger ====== */
+  .hamburger{
+    display:none;
+    background:transparent;border:none;padding:.4rem;border-radius:8px;color:var(--text);
+    cursor:pointer;
+  }
+  .hamburger:focus{outline:2px solid rgba(255,255,255,0.06)}
+
+  /* ====== Responsive ====== */
+  @media (max-width:880px){
+    .navlinks{ /* collapse into column when mobile open */
+      position:fixed;
+      right:0;top:var(--nav-height);height:calc(100% - var(--nav-height));
+      width:280px;flex-direction:column;padding:1rem;
+      background:linear-gradient(180deg, rgba(2,6,23,0.96), rgba(3,8,18,0.98));
+      transform:translateX(100%);transition:transform .25s ease;
+      box-shadow: -10px 30px 80px rgba(0,0,0,0.6);
+    }
+    
+    .navlinks.open{transform:translateX(0)}
+    .navlinks > li{width:100%}
+    .navlinks a{width:100%;padding:.75rem 1rem}
+    .dropdown{position:relative;top:0;left:0;box-shadow:none;margin-left:0}
+    .controls{display:flex} /* keep controls visible on small screens */
+    .hamburger{display:inline-flex}
+    /* position extra-panel differently on narrow screens: align full width under nav */
+    .extra-panel{left:8px;right:8px;min-width:unset;top:calc(var(--nav-height) + 12px)}
+  }
+
+  /* small visual tweak for focus */
+  a:focus, button:focus {box-shadow:0 0 0 3px rgba(6,182,212,0.12)}
+</style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main">
+  <a href="#" class="brand">
+    <span class="logo" aria-hidden="true">mi</span>
+    <span class="title"> mahijul islam</span>
+  </a>
+
+  <button class="hamburger" id="hamburger" aria-controls="primary-nav" aria-expanded="false" aria-label="Toggle menu">
+    <!-- simple svg hamburger -->
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <ul class="navlinks" id="primary-nav">
+    <li><a class="active" href="https://deshicommerce.com/about-us/">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li class="has-dropdown" aria-haspopup="true">
+      <a class="dropdown-toggle" href="#services" id="services-btn" aria-expanded="false">Services
+        <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true" style="margin-left:6px;opacity:.9">
+          <path d="M5 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <div class="dropdown" role="menu" aria-label="Services menu" aria-labelledby="services-btn">
+        <a role="menuitem" href="#consulting">Consulting</a>
+        <a role="menuitem" href="#design">Design</a>
+        <a role="menuitem" href="#development">Development</a>
+      </div>
+    </li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#blog">Blog</a></li>
+  </ul>
+
+  <div class="controls" aria-hidden="false">
+    <!-- Icon group (three icons). Each button controls its own panel -->
+    <div class="icon-group" role="toolbar" aria-label="Quick actions">
+      
+</nav>
+
+<script>
+  // Mobile toggle (unchanged)
+  const hamburger = document.getElementById('hamburger');
+  const nav = document.getElementById('primary-nav');
+
+  if (hamburger) {
+    hamburger.addEventListener('click', () => {
+      const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', String(!expanded));
+      nav.classList.toggle('open');
+    });
+  }
+
+  // Dropdown: open on click, close on outside click or ESC; keyboard accessible
+  document.querySelectorAll('.has-dropdown').forEach(item => {
+    const toggle = item.querySelector('.dropdown-toggle');
+
+    toggle.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const open = item.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+
+    // close when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!item.contains(e.target)) {
+        item.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // keyboard: ESC to close dropdown
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        item.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  // ICON PANELS: toggle per-icon panel, position under the icon, close others on open
+  const iconButtons = ('.icon-btn');
+
+  function closeAllIconPanels() {
+    document.querySelectorAll('.extra-panel').forEach(p => {
+      p.classList.remove('show');
+      p.setAttribute('aria-hidden','true');
+    });
+    iconButtons.forEach(b => b.setAttribute('aria-expanded','false'));
+  }
+
+  function positionPanelUnderButton(btn, panel) {
+    // compute center of button and put panel centered below it
+    const rect = btn.getBoundingClientRect();
+    panel.style.top = (rect.bottom + 8) + 'px';
+
+    // measure width after making visible offscreen to get size
+    panel.style.left = '0px';
+    panel.style.visibility = 'hidden';
+    panel.classList.add('show'); // temporarily show for measurement
+    const pRect = panel.getBoundingClientRect();
+    panel.classList.remove('show');
+    panel.style.visibility = '';
+
+    let left = rect.left + (rect.width / 2) - (pRect.width / 2);
+
+    // adjust to keep inside viewport with margin 8px
+    const minLeft = 8;
+    const maxLeft = window.innerWidth - pRect.width - 8;
+    if (left < minLeft) left = minLeft;
+    if (left > maxLeft) left = maxLeft;
+    panel.style.left = left + 'px';
+  }
+
+  iconButtons.forEach(btn => {
+    const panelId = btn.dataset.panel;
+    const panel = document.getElementById(panelId);
+
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const isOpen = panel.classList.contains('show');
+      closeAllIconPanels();
+      if (!isOpen) {
+        panel.classList.add('show');
+        panel.setAttribute('aria-hidden','false');
+        btn.setAttribute('aria-expanded','true');
+        positionPanelUnderButton(btn, panel);
+      } else {
+        panel.classList.remove('show');
+        panel.setAttribute('aria-hidden','true');
+        btn.setAttribute('aria-expanded','false');
+      }
+    });
+
+    // close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        panel.classList.remove('show');
+        panel.setAttribute('aria-hidden','true');
+        btn.setAttribute('aria-expanded','false');
+      }
+    });
+
+    // reposition on resize when open
+    window.addEventListener('resize', () => {
+      if (panel.classList.contains('show')) {
+        positionPanelUnderButton(btn, panel);
+      }
+    });
+  });
+
+  // close icon panels when clicking anywhere else
+  document.addEventListener('click', (e) => {
+    // if click inside a panel or on a button, ignore (handlers above already manage)
+    const clickedInsidePanel = e.target.closest('.extra-panel') || e.target.closest('.icon-btn');
+    if (!clickedInsidePanel) closeAllIconPanels();
+  });
+
+  // close panels when a menu item inside is clicked (helpful for mobile)
+  document.querySelectorAll('.extra-panel a').forEach(link => {
+    link.addEventListener('click', () => {
+      closeAllIconPanels();
+    });
+  });
+
+  // close nav on link click (mobile)
+  document.querySelectorAll('#primary-nav a').forEach(a => {
+    a.addEventListener('click', () => {
+      if (nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        if (hamburger) hamburger.setAttribute('aria-expanded','false');
+      }
+    });
+  });
+</script>
+</body>
+</html>
